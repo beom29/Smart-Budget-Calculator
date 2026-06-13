@@ -10,11 +10,16 @@ using System.Windows.Forms;
 
 namespace _2022245132_LeeShinBeom_Winprog_Final
 {
-    public partial class Form1 : Form
+    public partial class MainForm : Form
     {
-        public Form1()
+        public MainForm()
         {
             InitializeComponent();
+        }
+
+        private void MainForm_Load(object sender, EventArgs e)
+        {
+
         }
     }
 }
