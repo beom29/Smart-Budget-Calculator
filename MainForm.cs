@@ -16,10 +16,5 @@ namespace _2022245132_LeeShinBeom_Winprog_Final
         {
             InitializeComponent();
         }
-
-        private void MainForm_Load(object sender, EventArgs e)
-        {
-
-        }
     }
 }
