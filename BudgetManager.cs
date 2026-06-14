@@ -72,6 +72,10 @@ namespace _2022245132_LeeShinBeom_Winprog_Final
         {
             return budget.MonthlyIncome - GetRegularExpenseTotal();
         }
+        public decimal GetPlannedLivingBudget()
+        {
+            return GetLivingBudget() - GetTotalEatingOutBudget();
+        }
 
         // 실제 소비 합계
         public decimal GetExpenseTotal()
@@ -218,16 +222,33 @@ namespace _2022245132_LeeShinBeom_Winprog_Final
         }
 
         // 생활 가용 예산 사용률
-        public double GetLivingBudgetUsageRate()
+        public decimal GetAdjustedUsedAmount(DateTime today)
         {
-            decimal livingBudget = GetLivingBudget();
+            decimal plannedLivingBudget = GetPlannedLivingBudget();
+            decimal remainingLivingBudget = GetRemainingLivingBudget(today);
 
-            if (livingBudget <= 0)
+            decimal usedAmount = plannedLivingBudget - remainingLivingBudget;
+
+            if (usedAmount < 0)
             {
                 return 0;
             }
 
-            double rate = (double)(GetExpenseTotal() / livingBudget * 100);
+            return usedAmount;
+        }
+
+        public double GetLivingBudgetUsageRate(DateTime today)
+        {
+            decimal plannedLivingBudget = GetPlannedLivingBudget();
+
+            if (plannedLivingBudget <= 0)
+            {
+                return 0;
+            }
+
+            decimal usedAmount = GetAdjustedUsedAmount(today);
+
+            double rate = (double)(usedAmount / plannedLivingBudget * 100);
 
             if (rate < 0)
             {
@@ -273,40 +294,40 @@ namespace _2022245132_LeeShinBeom_Winprog_Final
                 return "상태: 이번 달 수입을 먼저 입력해주세요.";
             }
 
-            decimal livingBudget = GetLivingBudget();
+            decimal livingBudget = GetPlannedLivingBudget();
 
             if (livingBudget <= 0)
             {
-                return "상태: 생활 가용 예산 부족 - 정기 지출이 수입보다 큽니다.";
+                return "생활 예산 부족 - 정기 지출과 예정 외식비가 수입보다 큽니다.";
             }
 
             decimal remaining = GetRemainingLivingBudget(today);
 
             if (remaining < 0)
             {
-                return "상태: 예산 초과 - 남은 생활 예산이 없습니다.";
+                return "예산 초과 - 남은 생활 예산이 없습니다.";
             }
 
-            double usageRate = GetLivingBudgetUsageRate();
+            double usageRate = GetLivingBudgetUsageRate(today);
             double monthProgress = GetMonthProgressRate(today);
             double difference = usageRate - monthProgress;
 
             if (difference <= -10)
             {
-                return "상태: 절약 중 - 현재 날짜 기준 소비가 적습니다.";
+                return "절약 중 - 현재 날짜 기준 소비가 적습니다.";
             }
 
             if (difference <= 10)
             {
-                return "상태: 정상 - 현재 날짜 기준 적정 소비입니다.";
+                return "정상 - 현재 날짜 기준 적정 소비입니다.";
             }
 
             if (difference <= 20)
             {
-                return "상태: 주의 - 현재 날짜보다 소비가 조금 빠릅니다.";
+                return "주의 - 현재 날짜보다 소비가 조금 빠릅니다.";
             }
 
-            return "상태: 위험 - 현재 날짜 기준 소비가 많이 빠릅니다.";
+            return "위험 - 현재 날짜 기준 소비가 많이 빠릅니다.";
         }
     }
 }
